@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CambioLive — Cotações & Cripto ao Vivo</title>
+  <style>
+    :root {
+      --bg-main: #060a12;
+      --panel-bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: rgba(255, 255, 255, 0.12);
+      --green: #10b981;
+      --red: #ef4444;
+      --cyan: #38bdf8;
+      --gold: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #132238, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .badge-live {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.35); }
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, input {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--cyan);
+    }
+
+    .btn {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: #0369a1;
+    }
+
+    .container {
+      flex: 1;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Conversor Rápido */
+    .converter-card {
+      background: var(--panel-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .converter-title {
+      font-size: 1rem;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .converter-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr auto 1fr 1.2fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .converter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .converter-grid input {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #conv-result {
+      background: #09101f;
+      border-color: var(--green);
+      color: #6ee7b7;
+    }
+
+    .swap-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      justify-self: center;
+    }
+
+    .swap-btn:hover {
+      background: #28354d;
+    }
+
+    /* Seções de Mercado */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 {
+      font-size: 1.05rem;
+      color: var(--text-main);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .asset-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .asset-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .asset-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .asset-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .asset-icon {
+      font-size: 1.4rem;
+    }
+
+    .asset-name strong {
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .asset-name small {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .pct-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pct-up {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .pct-down {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+
+    .asset-price {
+      font-size: 1.55rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+    }
+
+    .asset-range {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 8px;
+    }
+
+    .statusbar {
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      padding: 8px 22px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>💱 CambioLive</h1>
+      <span class="badge-live"><span class="dot"></span> <span id="live-text">AO VIVO</span></span>
+    </div>
+
+    <div class="controls">
+      <select id="lang-select" aria-label="Idioma">
+        <option value="pt-BR">🇧🇷 PT-BR</option>
+        <option value="pt-PT">🇵🇹 PT-PT</option>
+        <option value="en-US">🇺🇸 EN-US</option>
+        <option value="en-GB">🇬🇧 EN-GB</option>
+        <option value="de">🇩🇪 DE</option>
+      </select>
+
+      <button type="button" id="btn-refresh" class="btn">🔄 Atualizar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- CONVERSOR DE MOEDAS E CRIPTO -->
+    <section class="converter-card">
+      <div class="converter-title" id="lbl-converter">⚡ Conversor Instantâneo</div>
+      <div class="converter-grid">
+        <input type="number" id="conv-amount" value="100" min="0" step="any" aria-label="Valor">
+        <select id="conv-from" aria-label="Moeda de origem">
+          <option value="USD" selected>🇺🇸 Dólar (USD)</option>
+          <option value="BRL">🇧🇷 Real (BRL)</option>
+          <option value="EUR">🇪🇺 Euro (EUR)</option>
+          <option value="GBP">🇬🇧 Libra (GBP)</option>
+          <option value="BTC">₿ Bitcoin (BTC)</option>
+          <option value="ETH">Ξ Ethereum (ETH)</option>
+        </select>
+
+        <button type="button" id="btn-swap" class="swap-btn" title="Inverter moedas">⇄</button>
+
+        <select id="conv-to" aria-label="Moeda de destino">
+          <option value="BRL" selected>🇧🇷 Real (BRL)</option>
+          <option value="USD">🇺🇸 Dólar (USD)</option>
+          <option value="EUR">🇪🇺 Euro (EUR)</option>
+          <option value="GBP">🇬🇧 Libra (GBP)</option>
+          <option value="BTC">₿ Bitcoin (BTC)</option>
+          <option value="ETH">Ξ Ethereum (ETH)</option>
+        </select>
+        <input type="text" id="conv-result" readonly value="--" aria-label="Resultado">
+      </div>
+    </section>
+
+    <!-- MOEDAS TRADICIONAIS -->
+    <section>
+      <div class="section-header">
+        <h2 id="lbl-fiat-section">💵 Moedas Internacionais (vs Real BRL)</h2>
+      </div>
+      <div class="cards-grid" id="fiat-grid"></div>
+    </section>
+
+    <!-- CRIPTOMOEDAS -->
+    <section>
+      <div class="section-header">
+        <h2 id="lbl-crypto-section">🪙 Criptomoedas em Tempo Real</h2>
+      </div>
+      <div class="cards-grid" id="crypto-grid"></div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="status-text">Carregando cotações em tempo real...</span>
+    <span>AwesomeAPI &amp; CoinGecko Open Feed</span>
+  </footer>
+
+  <script>
+    const I18N = {
+      'pt-BR': {
+        locale: 'pt-BR',
+        pageTitle: 'CambioLive — Cotações & Cripto ao Vivo',
+        live: 'AO VIVO',
+        refresh: '🔄 Atualizar',
+        converter: '⚡ Conversor Instantâneo',
+        fiatSection: '💵 Moedas Internacionais (vs Real BRL)',
+        cryptoSection: '🪙 Criptomoedas em Tempo Real',
+        minLabel: 'Mín 24h',
+        maxLabel: 'Máx 24h',
+        loading: 'Buscando cotações atualizadas...',
+        updated: (time) => `Cotações atualizadas às ${time} (Auto: 30s)`,
+        errorMsg: 'Erro ao obter cotações. Clique em Atualizar.'
+      },
+      'pt-PT': {
+        locale: 'pt-PT',
+        pageTitle: 'CambioLive — Cotações & Cripto em Direto',
+        live: 'EM DIRETO',
+        refresh: '🔄 Atualizar',
+        converter: '⚡ Conversor Instantâneo',
+        fiatSection: '💵 Moedas Internacionais (vs Real BRL)',
+        cryptoSection: '🪙 Criptomoedas em Tempo Real',
+        minLabel: 'Mín 24h',
+        maxLabel: 'Máx 24h',
+        loading: 'A obter cotações atualizadas...',
+        updated: (time) => `Cotações atualizadas às ${time} (Auto: 30s)`,
+        errorMsg: 'Erro ao obter cotações. Clique em Atualizar.'
+      },
+      'en-US': {
+        locale: 'en-US',
+        pageTitle: 'CambioLive — Live FX & Crypto Rates',
+        live: 'LIVE',
+        refresh: '🔄 Refresh',
+        converter: '⚡ Instant Currency Converter',
+        fiatSection: '💵 Fiat Currencies (vs BRL)',
+        cryptoSection: '🪙 Live Cryptocurrencies',
+        minLabel: '24h Low',
+        maxLabel: '24h High',
+        loading: 'Fetching live market rates...',
+        updated: (time) => `Rates updated at ${time} (Auto: 30s)`,
+        errorMsg: 'Failed to load rates. Click Refresh.'
+      },
+      'en-GB': {
+        locale: 'en-GB',
+        pageTitle: 'CambioLive — Live FX & Crypto Rates',
+        live: 'LIVE',
+        refresh: '🔄 Refresh',
+        converter: '⚡ Instant Currency Converter',
+        fiatSection: '💵 Fiat Currencies (vs BRL)',
+        cryptoSection: '🪙 Live Cryptocurrencies',
+        minLabel: '24h Low',
+        maxLabel: '24h High',
+        loading: 'Fetching live market rates...',
+        updated: (time) => `Rates updated at ${time} (Auto: 30s)`,
+        errorMsg: 'Failed to load rates. Click Refresh.'
+      },
+      'de': {
+        locale: 'de-DE',
+        pageTitle: 'CambioLive — Live-Wechselkurse & Krypto',
+        live: 'LIVE',
+        refresh: '🔄 Aktualisieren',
+        converter: '⚡ Sofort-Währungsrechner',
+        fiatSection: '💵 Leitwährungen (vs. BRL)',
+        cryptoSection: '🪙 Kryptowährungen Live',
+        minLabel: '24h Tief',
+        maxLabel: '24h Hoch',
+        loading: 'Aktuelle Marktdaten werden geladen...',
+        updated: (time) => `Kurse aktualisiert um ${time} (Auto: 30s)`,
+        errorMsg: 'Fehler beim Laden der Kurse.'
+      }
+    };
+
+    const langSelect = document.getElementById('lang-select');
+    const btnRefresh = document.getElementById('btn-refresh');
+    const convAmount = document.getElementById('conv-amount');
+    const convFrom = document.getElementById('conv-from');
+    const convTo = document.getElementById('conv-to');
+    const convResult = document.getElementById('conv-result');
+    const btnSwap = document.getElementById('btn-swap');
+    const fiatGrid = document.getElementById('fiat-grid');
+    const cryptoGrid = document.getElementById('crypto-grid');
+    const statusText = document.getElementById('status-text');
+
+    // Tabela de taxas relativas ao BRL (1 unidade da moeda = X BRL)
+    const ratesInBrl = {
+      BRL: 1,
+      USD: 5.80,
+      EUR: 6.15,
+      GBP: 7.35,
+      BTC: 560000,
+      ETH: 19500
+    };
+
+    let fiatList = [];
+    let cryptoList = [];
+
+    function t() {
+      return I18N[langSelect.value] || I18N['pt-BR'];
+    }
+
+    function formatCurrency(val, currency = 'BRL', decimals = 2) {
+      return new Intl.NumberFormat(t().locale, {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(val);
+    }
+
+    function calculateConversion() {
+      const amount = parseFloat(convAmount.value);
+      if (Number.isNaN(amount) || amount < 0) {
+        convResult.value = '--';
+        return;
+      }
+
+      const from = convFrom.value;
+      const to = convTo.value;
+      const valueInBrl = amount * (ratesInBrl[from] || 1);
+      const converted = valueInBrl / (ratesInBrl[to] || 1);
+
+      const isCryptoTarget = to === 'BTC' || to === 'ETH';
+      convResult.value = isCryptoTarget
+        ? `${converted.toFixed(6)} ${to}`
+        : formatCurrency(converted, to, 2);
+    }
+
+    function renderCards() {
+      const lang = t();
+
+      fiatGrid.innerHTML = fiatList
+        .map(item => {
+          const isUp = item.pct >= 0;
+          return `
+            <article class="asset-card">
+              <div class="asset-top">
+                <div class="asset-name">
+                  <span class="asset-icon">${item.icon}</span>
+                  <div>
+                    <strong>${item.name}</strong>
+                    <small>${item.code} / BRL</small>
+                  </div>
+                </div>
+                <span class="pct-badge ${isUp ? 'pct-up' : 'pct-down'}">
+                  ${isUp ? '▲ +' : '▼ '}${item.pct.toFixed(2)}%
+                </span>
+              </div>
+              <div class="asset-price">${formatCurrency(item.bid, 'BRL', item.decimals || 2)}</div>
+              <div class="asset-range">
+                <span>${lang.minLabel}: ${formatCurrency(item.low, 'BRL', item.decimals || 2)}</span>
+                <span>${lang.maxLabel}: ${formatCurrency(item.high, 'BRL', item.decimals || 2)}</span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      cryptoGrid.innerHTML = cryptoList
+        .map(coin => {
+          const isUp = coin.pct >= 0;
+          return `
+            <article class="asset-card">
+              <div class="asset-top">
+                <div class="asset-name">
+                  <span class="asset-icon">${coin.icon}</span>
+                  <div>
+                    <strong>${coin.name}</strong>
+                    <small>${coin.symbol}</small>
+                  </div>
+                </div>
+                <span class="pct-badge ${isUp ? 'pct-up' : 'pct-down'}">
+                  ${isUp ? '▲ +' : '▼ '}${coin.pct.toFixed(2)}%
+                </span>
+              </div>
+              <div class="asset-price">${formatCurrency(coin.brl, 'BRL', 2)}</div>
+              <div class="asset-range">
+                <span>USD: ${formatCurrency(coin.usd, 'USD', 2)}</span>
+                <span>24h</span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    async function fetchRates() {
+      const lang = t();
+      statusText.textContent = lang.loading;
+
+      try {
+        const [fiatRes, cryptoRes] = await Promise.all([
+          fetch('https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL,GBP-BRL,JPY-BRL'),
+          fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,tether&vs_currencies=brl,usd&include_24hr_change=true')
+        ]);
+
+        if (fiatRes.ok) {
+          const f = await fiatRes.json();
+          fiatList = [
+            {
+              code: 'USD',
+              name: 'Dólar Comercial',
+              icon: '🇺🇸',
+              bid: parseFloat(f.USDBRL.bid),
+              low: parseFloat(f.USDBRL.low),
+              high: parseFloat(f.USDBRL.high),
+              pct: parseFloat(f.USDBRL.pctChange),
+              decimals: 2
+            },
+            {
+              code: 'EUR',
+              name: 'Euro',
+              icon: '🇪🇺',
+              bid: parseFloat(f.EURBRL.bid),
+              low: parseFloat(f.EURBRL.low),
+              high: parseFloat(f.EURBRL.high),
+              pct: parseFloat(f.EURBRL.pctChange),
+              decimals: 2
+            },
+            {
+              code: 'GBP',
+              name: 'Libra Esterlina',
+              icon: '🇬🇧',
+              bid: parseFloat(f.GBPBRL.bid),
+              low: parseFloat(f.GBPBRL.low),
+              high: parseFloat(f.GBPBRL.high),
+              pct: parseFloat(f.GBPBRL.pctChange),
+              decimals: 2
+            },
+            {
+              code: 'JPY',
+              name: 'Iene Japonês',
+              icon: '🇯🇵',
+              bid: parseFloat(f.JPYBRL.bid),
+              low: parseFloat(f.JPYBRL.low),
+              high: parseFloat(f.JPYBRL.high),
+              pct: parseFloat(f.JPYBRL.pctChange),
+              decimals: 4
+            }
+          ];
+
+          ratesInBrl.USD = fiatList[0].bid;
+          ratesInBrl.EUR = fiatList[1].bid;
+          ratesInBrl.GBP = fiatList[2].bid;
+        }
+
+        if (cryptoRes.ok) {
+          const c = await cryptoRes.json();
+          cryptoList = [
+            {
+              symbol: 'BTC',
+              name: 'Bitcoin',
+              icon: '₿',
+              brl: c.bitcoin.brl,
+              usd: c.bitcoin.usd,
+              pct: c.bitcoin.brl_24h_change || 0
+            },
+            {
+              symbol: 'ETH',
+              name: 'Ethereum',
+              icon: 'Ξ',
+              brl: c.ethereum.brl,
+              usd: c.ethereum.usd,
+              pct: c.ethereum.brl_24h_change || 0
+            },
+            {
+              symbol: 'SOL',
+              name: 'Solana',
+              icon: '◎',
+              brl: c.solana.brl,
+              usd: c.solana.usd,
+              pct: c.solana.brl_24h_change || 0
+            },
+            {
+              symbol: 'USDT',
+              name: 'Tether USD',
+              icon: '₮',
+              brl: c.tether.brl,
+              usd: c.tether.usd,
+              pct: c.tether.brl_24h_change || 0
+            }
+          ];
+
+          ratesInBrl.BTC = cryptoList[0].brl;
+          ratesInBrl.ETH = cryptoList[1].brl;
+        }
+
+        renderCards();
+        calculateConversion();
+        statusText.textContent = lang.updated(new Date().toLocaleTimeString(lang.locale));
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = lang.errorMsg;
+      }
+    }
+
+    function applyTranslations() {
+      const lang = t();
+      document.documentElement.lang = langSelect.value;
+      document.title = lang.pageTitle;
+      document.getElementById('live-text').textContent = lang.live;
+      btnRefresh.textContent = lang.refresh;
+      document.getElementById('lbl-converter').textContent = lang.converter;
+      document.getElementById('lbl-fiat-section').textContent = lang.fiatSection;
+      document.getElementById('lbl-crypto-section').textContent = lang.cryptoSection;
+      renderCards();
+      calculateConversion();
+    }
+
+    convAmount.addEventListener('input', calculateConversion);
+    convFrom.addEventListener('change', calculateConversion);
+    convTo.addEventListener('change', calculateConversion);
+
+    btnSwap.addEventListener('click', () => {
+      const temp = convFrom.value;
+      convFrom.value = convTo.value;
+      convTo.value = temp;
+      calculateConversion();
+    });
+
+    btnRefresh.addEventListener('click', fetchRates);
+    langSelect.addEventListener('change', applyTranslations);
+
+    applyTranslations();
+    fetchRates();
+    setInterval(fetchRates, 30000);
+  </script>
+</body>
+</html>
